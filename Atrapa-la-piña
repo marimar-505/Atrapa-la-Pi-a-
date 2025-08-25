@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Atrapa la Piña 🍍</title>
+  <style>
+    body { text-align: center; background: #fef9c3; }
+    #game { width: 300px; height: 400px; border: 2px solid #333; margin: auto; position: relative; overflow: hidden; }
+    .piña { width: 40px; height: 40px; background: url('https://i.imgur.com/3I0EZQM.png'); background-size: cover; position: absolute; }
+    #canasta { width: 80px; height: 40px; background: brown; position: absolute; bottom: 10px; left: 110px; }
+  </style>
+</head>
+<body>
+  <h2>🍍 Atrapa la Piña 🍍</h2>
+  <div id="game">
+    <div id="canasta"></div>
+  </div>
+  <p>Puntaje: <span id="score">0</span></p>
+
+  <script>
+    const game = document.getElementById("game");
+    const canasta = document.getElementById("canasta");
+    const scoreText = document.getElementById("score");
+    let score = 0;
+
+    // mover canasta con teclas
+    document.addEventListener("keydown", e => {
+      let left = parseInt(canasta.style.left) || 110;
+      if(e.key === "ArrowLeft" && left > 0) canasta.style.left = (left - 20) + "px";
+      if(e.key === "ArrowRight" && left < 220) canasta.style.left = (left + 20) + "px";
+    });
+
+    // soltar piñas
+    function dropPiña(){
+      let piña = document.createElement("div");
+      piña.className = "piña";
+      piña.style.left = Math.floor(Math.random()*260) + "px";
+      piña.style.top = "0px";
+      game.appendChild(piña);
+
+      let fall = setInterval(()=>{
+        let top = parseInt(piña.style.top) || 0;
+        if(top < 360){
+          piña.style.top = (top+5)+"px";
+        } else {
+          // revisar si cayó en la canasta
+          let canastaLeft = parseInt(canasta.style.left) || 110;
+          let piñaLeft = parseInt(piña.style.left);
+          if(piñaLeft > canastaLeft-20 && piñaLeft < canastaLeft+80){
+            score++;
+            scoreText.textContent = score;
+          }
+          piña.remove();
+          clearInterval(fall);
+        }
+      },50);
+    }
+
+    setInterval(dropPiña,1500);
+  </script>
+</body>
+</html>
